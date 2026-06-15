@@ -1,0 +1,60 @@
+package SENAI.ipiranga.com.lavaRapido.Security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+
+@EnableWebSecurity
+@Configuration
+public class BasicSecurityConfig {
+	
+	@Bean
+	public PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	
+	}
+	
+	@Bean
+	public AuthenticationManager authenticationManager(
+			HttpSecurity http,
+			PasswordEncoder passwordEncoder,
+			UserDetailsService userDetailsService) throws Exception{
+		AuthenticationManagerBuilder builder= http.getSharedObject(AuthenticationManagerBuilder.class);
+		builder.userDetailsService(userDetailsService)
+		.passwordEncoder(passwordEncoder);
+		return builder.build();
+	}
+		
+	@Bean 
+	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception{
+		http
+		.csrf(csrf->csrf.disable()) //csrf = cross site request forgery
+		.cors(cors->{})// cors controle de acesso
+		.sessionManagement(session ->
+			session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+		.authorizeHttpRequests(auth -> auth
+				.requestMatchers("/usuario/logar").permitAll()
+				.requestMatchers("/usuario/cadastrar").permitAll()
+				.requestMatchers("/usuario").permitAll()
+				.requestMatchers("/usuario/{id}").permitAll()
+				.requestMatchers("/veiculo").permitAll()
+				.requestMatchers("/veiculo/descricao/{descricao}").permitAll()
+				.requestMatchers("/veiculo/{id}").permitAll()
+				.requestMatchers("/veiculo").permitAll()
+				.requestMatchers("/veiculo/titulo/{titulo}").permitAll()
+				.requestMatchers("/veiculo/{id}").permitAll()
+				.anyRequest().authenticated());
+		
+		http.httpBasic(basic->{});
+		return http.build();
+		
+	}
+}
